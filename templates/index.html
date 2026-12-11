@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCycle | مرتیا شعبانی</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a192f;
+            --card-bg: #112240;
+            --accent-color: #64ffda;
+            --text-main: #ccd6f6;
+            --text-dim: #8892b0;
+            --blue-light: #233554;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Vazirmatn', sans-serif;
+            margin: 0;
+            padding: 20px;
+            font-size: 15px; /* اندازه فونت استاندارد طبق درخواست */
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid var(--blue-light);
+            margin-bottom: 20px;
+        }
+
+        h1 { color: var(--accent-color); margin: 0; font-size: 24px; }
+        h2 { color: var(--text-dim); font-size: 16px; margin-top: 5px; }
+
+        .container { max-width: 800px; margin: 0 auto; }
+
+        /* بخش تحلیل و دوربین */
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px -15px rgba(2,12,27,0.7);
+        }
+
+        .analysis-section { font-size: 17px; } /* بخش تحلیل کمی بزرگتر طبق درخواست */
+
+        .button-group { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        
+        button, .file-label {
+            background: var(--blue-light);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        button:hover { background: rgba(100, 255, 218, 0.1); }
+
+        input[type="file"] { display: none; }
+
+        /* بخش چت */
+        #chat-box {
+            height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--blue-light);
+            padding: 10px;
+            margin-bottom: 10px;
+            background: rgba(2,12,27,0.3);
+        }
+
+        .msg { margin-bottom: 10px; padding: 8px; border-radius: 5px; }
+        .user-msg { background: var(--blue-light); text-align: left; }
+        .bot-msg { background: var(--card-bg); border-right: 3px solid var(--accent-color); }
+
+        /* دانشنامه */
+        .encyclopedia-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        .encyclopedia-item {
+            background: var(--blue-light);
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            padding: 30px;
+            border: 2px solid var(--accent-color);
+            z-index: 100;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 15px;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 99;
+        }
+
+        /* تاریخچه */
+        .history-list { font-size: 13px; color: var(--text-dim); }
+
+        /* راهنما (Runama) */
+        #guide-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            pointer-events: none;
+        }
+        .guide-tooltip {
+            position: absolute;
+            background: var(--accent-color);
+            color: var(--bg-color);
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 1001;
+            pointer-events: auto;
+        }
+
+        .date-display { text-align: center; font-size: 13px; color: var(--accent-color); margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 id="guide-title">EcoCycle | مرتیا شعبانی</h1>
+        <h2 id="guide-subtitle">کمک‌رسان هوشمند بازیافت</h2>
+    </header>
+
+    <div class="date-display">{{ date }}</div>
+
+    <!-- بخش تحلیل -->
+    <div class="card analysis-section" id="guide-analysis">
+        <h3>🔍 تحلیل هوشمند</h3>
+        <div id="analysis-result">لطفاً عکس یا تصویر را انتخاب کنید...</div>
+        <div class="button-group">
+            <label class="file-label" for="camera-input">📸 دوربین / عکس</label>
+            <input type="file" id="camera-input" accept="image/*" capture="environment">
+            <button onclick="analyzeImage()">🚀 شروع تحلیل</button>
+        </div>
+    </div>
+
+    <!-- بخش چت -->
+    <div class="card" id="guide-chat">
+        <h3>💬 پرسش و پاسخ</h3>
+        <div id="chat-box"></div>
+        <div style="display: flex; gap: 5px;">
+            <input type="text" id="user-input" style="flex:1; padding: 10px; border-radius: 5px; border: none;" placeholder="سوال خود را بپرسید...">
+            <button onclick="sendMessage()">ارسال</button>
+        </div>
+    </div>
+
+    <!-- دانشنامه -->
+    <div class="card">
+        <h3>📚 دانشنامه بازیافت</h3>
+        <div class="encyclopedia-grid">
+            {% for topic, text in encyclopedia.items() %}
+            <div class="encyclopedia-item" onclick="showWiki('{{ topic }}', '{{ text }}')">{{ topic }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- تاریخچه -->
+    <div class="card">
+        <h3>📜 تاریخچه فعالیت‌ها</h3>
+        <div class="history-list" id="history-display">هنوز فعالیتی ثبت نشده است.</div>
+        <div class="button-group">
+            <button onclick="downloadHistory()">📥 دانلود تاریخچه (TXT)</button>
+        </div>
+    </div>
+
+    <!-- دکمه راهنما -->
+    <div style="text-align: center; margin-top: 20px;">
+        <button onclick="startGuide()" style="background: var(--accent-color); color: var(--bg-color); font-weight: bold;">❓ راهنما (Runama)</button>
+    </div>
+</div>
+
+<!-- مدال دانشنامه -->
+<div class="overlay" id="overlay" onclick="closeWiki()"></div>
+<div class="modal" id="wiki-modal">
+    <h3 id="wiki-title"></h3>
+    <p id="wiki-text" style="line-height: 1.6;"></p>
+    <small style="color: var(--accent-color);">برای مطالعه بیشتر: <a href="#" style="color: inherit;">جستجو در گوگل</a></small>
+    <br><br>
+    <button onclick="closeWiki()">بستن</button>
+</div>
+
+<script>
+    // تابع ارسال پیام چت
+    async function sendMessage() {
+        const input = document.getElementById('user-input');
+        const msg = input.value;
+        if(!msg) return;
+
+        appendMsg('user', msg);
+        input.value = '';
+
+        const res = await fetch('/chat', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message: msg})
+        });
+        const data = await res.json();
+        
+        if(data.answer) {
+            appendMsg('bot', data.answer);
+            speak(data.answer); // خواندن متن
+        }
+    }
+
+    function appendMsg(role, text) {
+        const box = document.getElementById('chat-box');
+        const div = document.createElement('div');
+        div.className = `msg ${role}-msg`;
+        div.innerText = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    // تابع تحلیل تصویر
+    async function analyzeImage() {
+        const fileInput = document.getElementById('camera-input');
+        if(!fileInput.files[0]) return alert("لطفاً ابتدا عکس انتخاب کنید");
+
+        const formData = new FormData();
+        formData.append('image', fileInput.files[0]);
+
+        document.getElementById('analysis-result').innerText = "در حال تحلیل... لطفا صبر کنید";
+
+        const res = await fetch('/analyze', {
+            method: 'POST',
+            body: formData
+        });
+        const data = await res.json();
+
+        if(data.answer) {
+            document.getElementById('analysis-result').innerText = data.answer;
+            speak(data.answer);
+        } else {
+            alert("خطا در تحلیل");
+        }
+    }
+
+    // تابع صوت (Text to Speech)
+    function speak(text) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'fa-IR';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // دانشنامه
+    function showWiki(title, text) {
+        document.getElementById('wiki-title').innerText = title;
+        document.getElementById('wiki-text').innerText = text;
+        document.getElementById('overlay').style.display = 'block';
+        document.getElementById('wiki-modal').style.display = 'block';
+    }
+
+    function closeWiki() {
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('wiki-modal').style.display = 'none';
+    }
+
+    // دانلود تاریخچه
+    function downloadHistory() {
+        window.location.href = '/history/download';
+    }
+
+    // سیستم راهنما (Runama)
+    function startGuide() {
+        alert("راهنما فعال شد: سیستم دارد بخش‌ها را به شما نشان می‌دهد...");
+        // در اینجا می‌توانیم با ایجاد divهای شناور، کاربر را راهنمایی کنیم
+        // برای خلاصه شدن، فعلاً با یک پیام ساده شروع می‌کنیم
+        alert("1. بخش تحلیل برای عکس‌ها است.\n2. بخش چت برای سوالات شماست.\n3. دانشنامه برای یادگیری است.");
+    }
+</script>
+
+</body>
+</html>
